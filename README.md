@@ -7,20 +7,9 @@ rules
 - If an empty square has exactly three LIFE cells as immediate neighbors, a new cell is born in the square.
 - Births and deaths all take place exactly at the change of generations. Thus a dying cell may help birth a new one, but a newborn cell may not resurrect a dying cell, nor may one dying cell stave off death for another by lowering the local population density.
 
-
-23.12.25
-Big array for the map, each cell can be alive or not. 
-There is change of generations so the array is gotta be refreshed
-On every refresh check every box for neighbours
-
-maybe make it in C so I can try raylib for visuals
-
-23.1.26
-Basic raylib setted up
-
-24.1.26
-Drawing pixels may be the easiest but I dont like how they look on the big picture
-
+optimizations:
+memcpy all the matrix instead of copying each item one by one
+just coloring alive cells
 
 SETTINGS:
 -1:
