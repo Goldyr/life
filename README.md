@@ -11,6 +11,9 @@ optimizations:
 memcpy all the matrix instead of copying each item one by one
 just coloring alive cells
 
+thoughts:
+The cells need to know the amount of neighbours but only if there is 2 || 3 if dead or > 3 if alive
+
 SETTINGS:
 -1:
 
