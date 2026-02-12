@@ -13,6 +13,8 @@ just coloring alive cells
 
 thoughts:
 The cells need to know the amount of neighbours but only if there is 2 || 3 if dead or > 3 if alive
+Corners are not check correctly
+
 
 SETTINGS:
 -1:

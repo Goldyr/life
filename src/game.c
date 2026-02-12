@@ -5,6 +5,8 @@
 
 #define WIDTH 640
 #define HEIGHT 360
+// #define WIDTH 1920
+// #define HEIGHT 1080
 
 #define FRAMERATE 60
 
@@ -23,53 +25,40 @@ void colorCells(bool (*cells)[HEIGHT]) {
     }
 }
 
-int trippyNeighbours(bool (*cells)[HEIGHT], int i, int j) {
+// TODO: do something on 0 - 1 and on MAX + 1 cases
+int neighboursAlive(bool (*cells)[HEIGHT], int i, int j) {
+    // 7 8 9
+    // 4 x 7
+    // 1 2 3
     int neighbours_alive = 0;
 
     // 4 6
-    if (cells[i - 1][j] == true) {
+    if ((cells[i - 1][j] == true) && (i > 0)) {
         neighbours_alive++;
     }
-    if (cells[i + 1][j] == true) {
+    if ((cells[i + 1][j] == true) && (i < WIDTH)) {
         neighbours_alive++;
     }
     // 2 8
-    if (cells[i][j + 1] == true) {
+    if ((cells[i][j + 1] == true) && (j < HEIGHT)) {
         neighbours_alive++;
     }
-    if (cells[i][j - 1] == true) {
+    if ((cells[i][j - 1] == true) && (j > 0)) {
         neighbours_alive++;
     }
     // 1 3
-    if (cells[i - 1][j - 1] == true) {
+    if ((cells[i - 1][j - 1] == true) && (i > 0) && (j > 0)) {
         neighbours_alive++;
     }
-    if (cells[i + 1][j - 1] == true) {
+    if (cells[i + 1][j - 1] == true && (i < WIDTH) && (j > 0)) {
         neighbours_alive++;
     }
     // 7 9
-    if (cells[i - 1][j + 1] == true) {
+    if ((cells[i - 1][j + 1] == true) && (i > 0) && (j < HEIGHT)) {
         neighbours_alive++;
     }
-    if (cells[i + 1][j + 1] == true) {
+    if ((cells[i + 1][j + 1] == true) && (i < WIDTH) && (j < HEIGHT)) {
         neighbours_alive++;
-    }
-    return neighbours_alive;
-}
-// TODO: fix this not checking neighbours correctly also i, j names for
-// arguments suck
-int neighboursAlive(bool (*cells)[HEIGHT], int i, int j) {
-    int neighbours_alive = 0;
-
-    for (int x = i; x < (i + 3); x++) {
-        if (cells[x][j] == true) {
-            neighbours_alive++;
-        }
-    }
-    for (int y = j; y < (j + 3); y++) {
-        if (cells[i][y] == true) {
-            neighbours_alive++;
-        }
     }
     return neighbours_alive;
 }
@@ -83,6 +72,8 @@ int main(void) {
 
     int mid_x = WIDTH / 2;
     int mid_y = HEIGHT / 2;
+
+    // future_cells[mid_x][mid_y] = true;
 
     future_cells[mid_x][mid_y] = true;
     future_cells[mid_x][mid_y - 2] = true;
@@ -103,12 +94,6 @@ int main(void) {
     // future_cells[254][253] = true;
     // future_cells[255][253] = true;
 
-    //    for(int i = 0; i < 50; i++){
-    // for(int j = 0; j < 50; j++){
-    //     cells[WIDTH/2+i][HEIGHT/2+j] = true;
-    // }
-    //    }
-
     SetTargetFPS(FRAMERATE);
 
     while (!WindowShouldClose()) // Detect window close button or ESC key
@@ -124,11 +109,14 @@ int main(void) {
         // overcrowding.
         //- If an empty square has exactly three LIFE cells as immediate
         // neighbors, a new cell is born in the square.
+        //- Births and deaths all take place exactly at the change of
+        // generations. Thus a dying cell may help birth a new one, but a
+        // newborn cell may not resurrect a dying cell, nor may one dying cell
+        // stave off death for another by lowering the local population density.
 
         for (int i = 0; i < WIDTH; i++) {
             for (int j = 0; j < HEIGHT; j++) {
                 int neighbours_alive = neighboursAlive(cells, i, j);
-                // int neighbours_alive = trippyNeighbours(cells, i, j);
                 if (cells[i][j] == true) {
                     if (neighbours_alive < 2) {
                         // Loneliness
