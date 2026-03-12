@@ -9,64 +9,8 @@ rules
 
 optimizations:
 memcpy all the matrix instead of copying each item one by one
-just coloring alive cells
 
 thoughts:
-The cells need to know the amount of neighbours but only if there is 2 || 3 if dead or > 3 if alive
-Corners are not check correctly
-Read a write about a different game about cells where he used a CANDIDATES for updates(maybe throw neighbours of alive cells into a candidate hashmap?)
+very useful to use this as an offset for a matrix
+return (y * WIDTH + x);
 
-
-SETTINGS:
--1:
-
-    future_cells[250][250] = true;
-    future_cells[251][250] = true;
-    future_cells[252][250] = true;
-    future_cells[253][250] = true;
-    future_cells[254][250] = true;
-
-    future_cells[256][250] = true;
-    future_cells[257][250] = true;
-    future_cells[258][250] = true;
-    future_cells[259][250] = true;
-    future_cells[260][250] = true;
-
-    future_cells[260][250] = true;
-    future_cells[261][250] = true;
-    future_cells[262][250] = true;
-    future_cells[263][250] = true;
-    future_cells[264][250] = true;
-
--2.
-
-    future_cells[250][250] = true;
-    future_cells[250][251] = true;
-    future_cells[250][252] = true;
-    future_cells[251][250] = true;
-    future_cells[251][251] = true;
-    future_cells[251][252] = true;
-    future_cells[252][250] = true;
-    future_cells[252][251] = true;
-    future_cells[252][252] = true;
-
-    future_cells[254][250] = true;
-    future_cells[254][251] = true;
-    future_cells[254][252] = true;
-    future_cells[255][250] = true;
-    future_cells[255][251] = true;
-    future_cells[255][252] = true;
-    future_cells[256][250] = true;
-    future_cells[256][251] = true;
-    future_cells[256][252] = true;
-
-
-    future_cells[258][250] = true;
-    future_cells[258][251] = true;
-    future_cells[258][252] = true;
-    future_cells[259][250] = true;
-    future_cells[259][251] = true;
-    future_cells[259][252] = true;
-    future_cells[260][250] = true;
-    future_cells[260][251] = true;
-    future_cells[260][252] = true;
