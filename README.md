@@ -12,6 +12,7 @@ memcpy all the matrix instead of copying each item one by one
 10 fps checking all cells neighbours gonna try making a list to check only cells alive
 LinkedList were not that good of an idea since malloc on each Node slows down with many alive
 Added a visited array to help neighbours check
+memset was KILLING performance jesus
 
 thoughts:
 very useful to use this as an offset for a matrix

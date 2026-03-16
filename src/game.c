@@ -5,13 +5,18 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define u32 u_int32_t
+#define u32 uint32_t
+#define u16 uint16_t
+#define u8 uint8_t
 
-#define WIDTH 640
-#define HEIGHT 360
+// #define WIDTH 320
+// #define HEIGHT 180
 
-// #define WIDTH 1920
-// #define HEIGHT 1080
+// #define WIDTH 640
+// #define HEIGHT 360
+
+#define WIDTH 1920
+#define HEIGHT 1080
 
 // 0 = unlimited
 #define FRAMERATE 60
@@ -20,63 +25,108 @@
 typedef struct Point {
     u16 x;
     u16 y;
+    u32 *last_gen_visited;
 } Point;
 
+typedef struct DynamicArray {
+    Point *points;
+    u32 count;
+    u32 cap;
+} DynamicArray;
+
+DynamicArray *da_init(u32 cap) {
+    DynamicArray *da = (DynamicArray *)malloc(sizeof(DynamicArray));
+    da->points = (Point *)malloc(sizeof(Point) * cap);
+    da->count = 0;
+    da->cap = cap;
+    return da;
+}
+
+void da_add_point(DynamicArray *da, u16 x, u16 y) {
+    if (da->count == da->cap) {
+        da->cap = da->cap * 2;
+        da->points = realloc(da->points, sizeof(Point) * da->cap);
+    }
+    da->points[da->count] = (Point){.x = x, .y = y};
+    da->count++;
+}
+
+void da_free(DynamicArray *da) {
+    free(da->points);
+    free(da);
+}
+
+void da_clear(DynamicArray *da) { da->count = 0; }
+
+void da_swap_points(DynamicArray *da_from, DynamicArray *da_to) {
+    // funca
+    if (da_from->cap == da_to->cap) {
+        Point *temp = da_from->points;
+        da_from->points = da_to->points;
+        da_to->points = temp;
+    }
+}
+// DA END
+
 // row centric
-int offset(int x, int y) { return (y * WIDTH + x); }
+int offset(u32 x, u32 y) { return (y * WIDTH + x); }
 
 // PATTERNS
-void example(LinkedList *ll, int x, int y) {
-    ll_add_node(ll, x, y);
-    ll_add_node(ll, x + 1, y);
-    ll_add_node(ll, x + 1, y - 2);
-    ll_add_node(ll, x + 3, y - 1);
-    ll_add_node(ll, x + 4, y);
-    ll_add_node(ll, x + 5, y);
-    ll_add_node(ll, x + 6, y);
-    // Row 1
-    ll_add_node(ll, x + 22, y + 1);
-    ll_add_node(ll, x + 24, y + 1);
-    // Row 2
-    ll_add_node(ll, x + 12, y + 2);
-    ll_add_node(ll, x + 13, y + 2);
-    ll_add_node(ll, x + 20, y + 2);
-    ll_add_node(ll, x + 21, y + 2);
-    ll_add_node(ll, x + 34, y + 2);
-    ll_add_node(ll, x + 35, y + 2);
-    // Row 3
-    ll_add_node(ll, x + 11, y + 3);
-    ll_add_node(ll, x + 15, y + 3);
-    ll_add_node(ll, x + 20, y + 3);
-    ll_add_node(ll, x + 21, y + 3);
-    ll_add_node(ll, x + 34, y + 3);
-    ll_add_node(ll, x + 35, y + 3);
-    // Row 4
-    ll_add_node(ll, x, y + 4);
-    ll_add_node(ll, x + 1, y + 4);
-    ll_add_node(ll, x + 10, y + 4);
-    ll_add_node(ll, x + 16, y + 4);
-    ll_add_node(ll, x + 20, y + 4);
-    ll_add_node(ll, x + 21, y + 4);
-    // Row 5
-    ll_add_node(ll, x, y + 5);
-    ll_add_node(ll, x + 1, y + 5);
-    ll_add_node(ll, x + 10, y + 5);
-    ll_add_node(ll, x + 14, y + 5);
-    ll_add_node(ll, x + 16, y + 5);
-    ll_add_node(ll, x + 17, y + 5);
-    ll_add_node(ll, x + 22, y + 5);
-    ll_add_node(ll, x + 24, y + 5);
-    // Row 6
-    ll_add_node(ll, x + 10, y + 6);
-    ll_add_node(ll, x + 16, y + 6);
-    ll_add_node(ll, x + 24, y + 6);
-    // Row 7
-    ll_add_node(ll, x + 11, y + 7);
-    ll_add_node(ll, x + 15, y + 7);
-    // Row 8
-    ll_add_node(ll, x + 12, y + 8);
-    ll_add_node(ll, x + 13, y + 8);
+
+void infinite_growth(DynamicArray *da, int x, int y) {
+    da_add_point(da, x, y);
+    da_add_point(da, x + 1, y);
+    da_add_point(da, x + 2, y);
+    da_add_point(da, x + 4, y);
+    da_add_point(da, x, y + 1);
+    da_add_point(da, x + 3, y + 2);
+    da_add_point(da, x + 4, y + 2);
+    da_add_point(da, x + 1, y + 3);
+    da_add_point(da, x + 2, y + 3);
+    da_add_point(da, x + 4, y + 3);
+    da_add_point(da, x, y + 4);
+    da_add_point(da, x + 2, y + 4);
+    da_add_point(da, x + 4, y + 4);
+}
+
+void gosper_glider_gun(DynamicArray *da, int x, int y) {
+    // Left square
+    da_add_point(da, x, y);
+    da_add_point(da, x + 1, y);
+    da_add_point(da, x, y + 1);
+    da_add_point(da, x + 1, y + 1);
+    da_add_point(da, x + 10, y);
+    da_add_point(da, x + 10, y + 1);
+    da_add_point(da, x + 10, y + 2);
+    da_add_point(da, x + 11, y - 1);
+    da_add_point(da, x + 11, y + 3);
+    da_add_point(da, x + 12, y - 2);
+    da_add_point(da, x + 12, y + 4);
+    da_add_point(da, x + 13, y - 2);
+    da_add_point(da, x + 13, y + 4);
+    da_add_point(da, x + 14, y + 1);
+    da_add_point(da, x + 15, y - 1);
+    da_add_point(da, x + 15, y + 3);
+    da_add_point(da, x + 16, y);
+    da_add_point(da, x + 16, y + 1);
+    da_add_point(da, x + 16, y + 2);
+    da_add_point(da, x + 17, y + 1);
+    da_add_point(da, x + 20, y - 2);
+    da_add_point(da, x + 20, y - 1);
+    da_add_point(da, x + 20, y);
+    da_add_point(da, x + 21, y - 2);
+    da_add_point(da, x + 21, y - 1);
+    da_add_point(da, x + 21, y);
+    da_add_point(da, x + 22, y - 3);
+    da_add_point(da, x + 22, y + 1);
+    da_add_point(da, x + 24, y - 4);
+    da_add_point(da, x + 24, y - 3);
+    da_add_point(da, x + 24, y + 1);
+    da_add_point(da, x + 24, y + 2);
+    da_add_point(da, x + 34, y - 2);
+    da_add_point(da, x + 34, y - 1);
+    da_add_point(da, x + 35, y - 2);
+    da_add_point(da, x + 35, y - 1);
 }
 
 void slider(LinkedList *ll_alive, u16 mid_x, u16 mid_y) {
@@ -87,69 +137,10 @@ void slider(LinkedList *ll_alive, u16 mid_x, u16 mid_y) {
     ll_add_node(ll_alive, mid_x + 2, mid_y + 1);
 }
 
-void infinite_growth(LinkedList *ll, int x, int y) {
-    ll_add_node(ll, x, y);
-    ll_add_node(ll, x + 1, y);
-    ll_add_node(ll, x + 2, y);
-    ll_add_node(ll, x + 4, y);
-    ll_add_node(ll, x, y + 1);
-    ll_add_node(ll, x + 3, y + 2);
-    ll_add_node(ll, x + 4, y + 2);
-    ll_add_node(ll, x + 1, y + 3);
-    ll_add_node(ll, x + 2, y + 3);
-    ll_add_node(ll, x + 4, y + 3);
-    ll_add_node(ll, x, y + 4);
-    ll_add_node(ll, x + 2, y + 4);
-    ll_add_node(ll, x + 4, y + 4);
-}
-
-void gosper_glider_gun(LinkedList *ll, int x, int y) {
-    // Left square
-    ll_add_node(ll, x, y);
-    ll_add_node(ll, x + 1, y);
-    ll_add_node(ll, x, y + 1);
-    ll_add_node(ll, x + 1, y + 1);
-    // Left fish
-    ll_add_node(ll, x + 10, y);
-    ll_add_node(ll, x + 10, y + 1);
-    ll_add_node(ll, x + 10, y + 2);
-    ll_add_node(ll, x + 11, y - 1);
-    ll_add_node(ll, x + 11, y + 3);
-    ll_add_node(ll, x + 12, y - 2);
-    ll_add_node(ll, x + 12, y + 4);
-    ll_add_node(ll, x + 13, y - 2);
-    ll_add_node(ll, x + 13, y + 4);
-    ll_add_node(ll, x + 14, y + 1);
-    ll_add_node(ll, x + 15, y - 1);
-    ll_add_node(ll, x + 15, y + 3);
-    ll_add_node(ll, x + 16, y);
-    ll_add_node(ll, x + 16, y + 1);
-    ll_add_node(ll, x + 16, y + 2);
-    ll_add_node(ll, x + 17, y + 1);
-    // Right fish
-    ll_add_node(ll, x + 20, y - 2);
-    ll_add_node(ll, x + 20, y - 1);
-    ll_add_node(ll, x + 20, y);
-    ll_add_node(ll, x + 21, y - 2);
-    ll_add_node(ll, x + 21, y - 1);
-    ll_add_node(ll, x + 21, y);
-    ll_add_node(ll, x + 22, y - 3);
-    ll_add_node(ll, x + 22, y + 1);
-    ll_add_node(ll, x + 24, y - 4);
-    ll_add_node(ll, x + 24, y - 3);
-    ll_add_node(ll, x + 24, y + 1);
-    ll_add_node(ll, x + 24, y + 2);
-    // Right square
-    ll_add_node(ll, x + 34, y - 2);
-    ll_add_node(ll, x + 34, y - 1);
-    ll_add_node(ll, x + 35, y - 2);
-    ll_add_node(ll, x + 35, y - 1);
-}
 // END PATTERNS
 
-int neighboursAlive(bool *cells, bool *visited, LinkedList *ll_candidates,
-                    u16 i, u16 j) {
-    // LL = NULL = NO CANDIDATES
+int neighboursAlive(u8 *cells, u32 generation, u32 *visited,
+                    DynamicArray *da_candidates, u16 i, u16 j) {
 
     int neighbours_alive = 0;
     for (int x = -1; x <= 1; ++x) {
@@ -161,14 +152,16 @@ int neighboursAlive(bool *cells, bool *visited, LinkedList *ll_candidates,
                 continue;
             }
             // dont go over borders
+            // TODO:: CHANGE TO USING THE GENERATION TO CHECK IF IT WAS VISITED
+            // THIS GENERATION
             if (temp_x >= 0 && temp_x < WIDTH && temp_y >= 0 &&
                 temp_y < HEIGHT) {
                 if (cells[offset(temp_x, temp_y)] == true) {
                     neighbours_alive++;
-                } else if (ll_candidates != NULL) {
-                    if (visited[offset(temp_x, temp_y)] == false) {
-                        ll_add_node(ll_candidates, temp_x, temp_y);
-                        visited[offset(temp_x, temp_y)] = true;
+                } else if (da_candidates != NULL) {
+                    if (visited[offset(temp_x, temp_y)] != generation) {
+                        da_add_point(da_candidates, temp_x, temp_y);
+                        visited[offset(temp_x, temp_y)] = generation;
                     }
                 }
             }
@@ -178,93 +171,116 @@ int neighboursAlive(bool *cells, bool *visited, LinkedList *ll_candidates,
     return neighbours_alive;
 }
 
-int main(void) {
+void chaos(DynamicArray *da, int x, int y) {
+    for (int i = 0; i < 200; i++) {
+        for (int j = 0; j < 200; j++) {
+            if ((i + x < WIDTH && i + x > 0) && (j + j < HEIGHT && j + y > 0)) {
+
+                if ((i + j) % 2 == 0 && (i * j) % 7 < 3) {
+                    da_add_point(da, x + i, y + j);
+                }
+                if ((i ^ j) % 13 < 5) {
+                    da_add_point(da, x + i, y + j);
+                }
+                if (rand() % 100 < 15) {
+                    da_add_point(da, x + i, y + j);
+                }
+            }
+        }
+    }
+}
+
+void rand_pattern(DynamicArray *da, u32 x, u32 y, u32 lucky) {
+    srand(lucky);
+    for (int i = 0; i < 250000; i++) {
+        da_add_point(da, rand() % WIDTH, rand() % HEIGHT);
+    }
+}
+
+int main(int argc, char *argv[]) {
     // Initialization
     InitWindow(WIDTH, HEIGHT, "Game of life");
     Image image = GenImageColor(WIDTH, HEIGHT, BLACK);
     Texture2D texture = LoadTextureFromImage(image);
     Color *pixels = (Color *)image.data;
 
-    LinkedList *ll_alive = ll_init();
-    LinkedList *ll_alive_next = ll_init();
-    LinkedList *ll_candidates = ll_init();
+    DynamicArray *da_alive = da_init(WIDTH * HEIGHT);
+    DynamicArray *da_alive_next = da_init(WIDTH * HEIGHT);
+    DynamicArray *da_candidates = da_init(WIDTH * HEIGHT);
 
-    bool *cells = (bool *)calloc(WIDTH * HEIGHT, sizeof(bool));
-    bool *visited = (bool *)calloc(WIDTH * HEIGHT, sizeof(bool));
+    u8 *cells = (u8 *)calloc(WIDTH * HEIGHT, sizeof(u8));
+    // used to have bool now holds the last generation it was visited
+    u32 *visited = (u32 *)calloc(WIDTH * HEIGHT, sizeof(u32));
+    u32 generation = 0;
 
     int mid_x = WIDTH / 2;
     int mid_y = HEIGHT / 2;
-    // example(ll_alive, mid_x, mid_y);
-    infinite_growth(ll_alive, mid_x, mid_y);
-    // gosper_glider_gun(ll_alive, mid_x, mid_y);
 
-    // ll_add_node(ll_alive, mid_x, mid_y);
-    // ll_add_node(ll_alive, mid_x + 1, mid_y);
-    // ll_add_node(ll_alive, mid_x + 1, mid_y);
-    // ll_add_node(ll_alive, mid_x + 3, mid_y);
-    // ll_add_node(ll_alive, mid_x + 4, mid_y);
-    // ll_add_node(ll_alive, mid_x + 5, mid_y);
-    // ll_add_node(ll_alive, mid_x + 6, mid_y);
+    rand_pattern(da_alive, mid_x, mid_y, 0);
 
     SetTargetFPS(FRAMERATE);
 
     while (!WindowShouldClose()) // Detect window close button or ESC key
     {
+        int number_of_cell = 0;
         memset(pixels, 0, WIDTH * HEIGHT * sizeof(Color));
-
         BeginDrawing();
-
         ClearBackground(BLACK);
-        for (Node *curr = ll_alive->head; curr != NULL; curr = curr->next) {
-            cells[offset(curr->x, curr->y)] = true;
-            pixels[offset(curr->x, curr->y)] = GREEN;
+
+        for (u32 index = 0; index < da_alive->count; ++index) {
+            Point curr = da_alive->points[index];
+            number_of_cell++;
+            cells[offset(curr.x, curr.y)] = true;
+            pixels[offset(curr.x, curr.y)] = GREEN;
         }
+
+        // if (number_of_cell % 10000 == 0) {
+        // printf("CELLS ALIVE: %d\n", number_of_cell);
+        // }
 
         UpdateTexture(texture, pixels);
         DrawTexture(texture, 0, 0, WHITE);
         DrawFPS(0, 0);
 
         // ALIVE
-        for (Node *curr = ll_alive->head; curr != NULL; curr = curr->next) {
+        for (u32 index = 0; index < da_alive->count; ++index) {
+            Point curr = da_alive->points[index];
             int neighbours_alive = neighboursAlive(
-                cells, visited, ll_candidates, curr->x, curr->y);
+                cells, generation, visited, da_candidates, curr.x, curr.y);
             if (neighbours_alive < 2 || neighbours_alive > 3) {
                 // Loneliness
             } else {
                 // Survives, neighbours == 3
-                ll_add_node(ll_alive_next, curr->x, curr->y);
+                da_add_point(da_alive_next, da_alive->points[index].x,
+                             da_alive->points[index].y);
             }
         }
+
         // CANDIDATES
-        for (Node *curr = ll_candidates->head; curr != NULL;
-             curr = curr->next) {
-            int neighbours_alive =
-                neighboursAlive(cells, visited, NULL, curr->x, curr->y);
+        for (u32 index = 0; index < da_candidates->count; ++index) {
+            Point curr = da_candidates->points[index];
+            int neighbours_alive = neighboursAlive(cells, generation, visited,
+                                                   NULL, curr.x, curr.y);
             if (neighbours_alive == 3) {
-                ll_add_node(ll_alive_next, curr->x, curr->y);
+                da_add_point(da_alive_next, curr.x, curr.y);
             }
         }
 
-        // for (Node *curr = ll_alive->head; curr != NULL; curr = curr->next) {
-        //     pixels[offset(curr->x, curr->y)] = BLACK;
-        // }
-
-        ll_clear(ll_alive);
-        ll_alive->head = ll_alive_next->head;
-        ll_alive_next->head = NULL;
-
-        ll_clear(ll_candidates);
-        memset(cells, 0, WIDTH * HEIGHT * sizeof(bool));
-        memset(visited, 0, WIDTH * HEIGHT * sizeof(bool));
+        da_swap_points(da_alive_next, da_alive);
+        da_clear(da_alive_next);
+        da_clear(da_candidates);
+        memset(cells, 0, WIDTH * HEIGHT * sizeof(u8));
+        // memset(visited, 0, WIDTH * HEIGHT * sizeof(u8));
+        generation++;
 
         EndDrawing();
     }
 
     free(cells);
-    free(visited);
-    ll_free(ll_alive);
-    ll_free(ll_candidates);
-    ll_free(ll_alive_next);
+    // free(visited);
+    da_free(da_alive);
+    da_free(da_alive_next);
+    da_free(da_candidates);
     UnloadImage(image);
     UnloadTexture(texture);
     CloseWindow(); // Close window and OpenGL context
