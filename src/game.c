@@ -9,6 +9,9 @@
 #define u16 uint16_t
 #define u8 uint8_t
 
+#define RANDOM_GENERATION_NUMBER 500000
+#define RANDOM_SEED 0
+
 // #define WIDTH 320
 // #define HEIGHT 180
 
@@ -104,11 +107,11 @@ int neighboursAlive(u8 *cells, u32 generation, u32 *visited,
     return neighbours_alive;
 }
 
-void rand_pattern(DynamicArray *da, u32 seed) {
-    if (seed != 0) {
-        srand(seed);
+void rand_pattern(DynamicArray *da) {
+    if (RANDOM_SEED != 0) {
+        srand(RANDOM_SEED);
     }
-    for (int i = 0; i < 500000; i++) {
+    for (int i = 0; i < RANDOM_GENERATION_NUMBER; i++) {
         da_add_point(da, rand() % WIDTH, rand() % HEIGHT);
     }
 }
@@ -128,17 +131,12 @@ int main(void) {
     u32 *visited = (u32 *)calloc(WIDTH * HEIGHT, sizeof(u32));
 
     u32 info_generation = 0;
-    const u32 info_stop = 300;
-    u16 info_fps_count[info_stop];
-    u32 info_cells_count[info_stop];
 
-    rand_pattern(da_alive, 0);
+    rand_pattern(da_alive);
 
     SetTargetFPS(FRAMERATE);
 
-    while (!WindowShouldClose() &&
-           info_generation !=
-               info_stop) // Detect window close button or ESC key
+    while (!WindowShouldClose()) // Detect window close button or ESC key
     {
         u32 info_cells_alive = 0;
         BeginDrawing();
@@ -188,9 +186,6 @@ int main(void) {
         da_clear(da_alive_next);
         da_clear(da_candidates);
 
-        // INFO
-        info_fps_count[info_generation] = GetFPS();
-        info_cells_count[info_generation] = info_cells_alive;
         info_generation++;
 
         EndDrawing();
@@ -204,18 +199,6 @@ int main(void) {
     UnloadTexture(texture);
     CloseWindow();
 
-    // Info
-    u32 i, ac1, ac2, average_fps, average_cells_alive;
-    ac1 = 0;
-    ac2 = 0;
-    for (i = 0; i < info_generation; ++i) {
-        ac1 += info_fps_count[i];
-        ac2 += info_cells_count[i];
-    }
-    average_fps = ac1 / info_generation;
-    average_cells_alive = ac2 / info_generation;
-    printf("GENERATIONS PLAYED%u\n", info_generation);
-    printf("average fps %u\n", average_fps);
-    printf("average cells alive %u\n", average_cells_alive);
+    printf("GENERATIONS PLAYED: %u\n", info_generation);
     return 0;
 }
